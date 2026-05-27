@@ -34,6 +34,7 @@ const Login = () => {
         <div
             className="min-h-screen flex items-center justify-center px-4"
             style={{
+                position: 'relative',
                 background: 'linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%)'
             }}
         >
@@ -51,7 +52,14 @@ const Login = () => {
                 borderRadius: '50%', filter: 'blur(80px)'
             }}></div>
 
-            <div className="w-full max-w-md relative z-10">
+    
+            {/* Back to Landing */}
+            <div style={{ position: 'absolute', top: '24px', left: '24px' }}>
+                <button onClick={() => navigate('/')} style={{ display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.12)', borderRadius: '10px', padding: '9px 16px', color: '#94a3b8', fontSize: '13px', fontWeight: '600', cursor: 'pointer' }}>
+                    ← Back to Home
+                </button>
+            </div>
+        <div className="w-full max-w-md relative z-10">
                 {/* Logo */}
                 <div className="text-center mb-8">
                     <div style={{
@@ -191,7 +199,7 @@ const Login = () => {
                                     </svg>
                                     Logging in...
                                 </>
-                            ) : '🔐 Login to Encrova'}
+                            ) : '🔐 Login to SecureShare'}
                         </button>
                     </form>
 

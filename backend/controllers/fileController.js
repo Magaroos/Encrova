@@ -57,8 +57,25 @@ const uploadFile = async (req, res) => {
 // Get My Files
 const getMyFiles = async (req, res) => {
     try {
-        const files = await File.find({ owner: req.user.id })
-        res.status(200).json({ files })
+        const userId = req.user.id
+        const files = await File.find({ owner: userId })
+
+        // ✅ Individual share records
+        const shareRecords = await ShareHistory.find({ owner: userId }).select('fileId')
+        const sharedFileIds = new Set(shareRecords.map(s => s.fileId?.toString()).filter(Boolean))
+
+        // ✅ Group share records — all fileIds inside each group
+        const groups = await ShareGroup.find({ owner: userId })
+        groups.forEach(g => {
+            g.files.forEach(f => sharedFileIds.add(f.fileId?.toString()))
+        })
+
+        const filesWithShareStatus = files.map(f => ({
+            ...f.toObject(),
+            hasShareRecord: sharedFileIds.has(f._id.toString())
+        }))
+
+        res.status(200).json({ files: filesWithShareStatus })
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message })
     }
@@ -234,29 +251,27 @@ const getAllLogs = async (req, res) => {
 // Get Dashboard Stats
 const getDashboardStats = async (req, res) => {
     try {
-        const totalFiles = await File.countDocuments({ owner: req.user.id })
-        const files = await File.find({ owner: req.user.id })
-        const totalDownloads = files.reduce((sum, file) => sum + file.downloadCount, 0)
-        const filesShared = files.filter(f => f.sharedWith.length > 0).length
+        const userId = req.user.id
+        const files = await File.find({ owner: userId })
+        const totalFiles = files.length
+
+        // ✅ Downloads from AuditLog (accurate)
+        const fileIds = files.map(f => f._id)
+        const totalDownloads = await AuditLog.countDocuments({ fileId: { $in: fileIds }, status: 'success' })
+
+        // ✅ filesShared = unique files ever shared (from ShareHistory, includes expired/revoked)
+        // Uses ShareHistory so expired files are still counted correctly
+        const shareRecords = await ShareHistory.find({ owner: userId }).select('fileId')
+        const sharedFileIds = new Set(shareRecords.map(s => s.fileId?.toString()).filter(Boolean))
+        const filesShared = sharedFileIds.size
+
         const expiringSoon = files.filter(f => {
             if (!f.expiryDate) return false
             const diff = new Date(f.expiryDate) - new Date()
             return diff > 0 && diff < 24 * 60 * 60 * 1000
         }).length
 
-        // Extended stats
-        const ShareHistory = require('../models/ShareHistory')
-        const ShareGroup = require('../models/ShareGroup')
-        const AuditLog = require('../models/AuditLog')
-        const shareHistory = await ShareHistory.find({ owner: req.user.id })
-        const activeShares = shareHistory.filter(s => !s.isRevoked).length
-        const revokedShares = shareHistory.filter(s => s.isRevoked).length
-        const groupShares = await ShareGroup.countDocuments({ owner: req.user.id })
-        const failedAttempts = await AuditLog.countDocuments({ fileId: { $in: files.map(f => f._id) }, status: 'failed' })
-        const storageUsed = files.reduce((sum, f) => sum + (f.size || 0), 0)
-        const oneTimeFiles = files.filter(f => f.isOneTimeDownload).length
-        const userDoc = await require('../models/user').findById(req.user.id).select('createdAt')
-        res.status(200).json({ totalFiles, totalDownloads, filesShared, expiringSoon, activeShares, revokedShares, groupShares, failedAttempts, storageUsed, oneTimeFiles, memberSince: userDoc?.createdAt })
+        res.status(200).json({ totalFiles, totalDownloads, filesShared, expiringSoon })
 
     } catch (error) {
         res.status(500).json({ message: 'Server error', error: error.message })
@@ -458,9 +473,11 @@ const shareFileGroup = async (req, res) => {
             isRevoked: false
         })
 
-        await ShareHistory.create({
-            fileId: files[0]._id,
-            fileName: `Group: ${files.map(f => f.originalName).join(', ')}`,
+        // ✅ Create ShareHistory for EVERY file in the group
+        // This ensures all files appear in filter and stats correctly
+        await ShareHistory.insertMany(files.map(f => ({
+            fileId: f._id,
+            fileName: f.originalName,
             owner: req.user.id,
             sharedWith: receiverEmail,
             sharedOn: new Date(),
@@ -468,7 +485,7 @@ const shareFileGroup = async (req, res) => {
             isOneTimeDownload: isOneTimeDownload || false,
             maxDownloads: isOneTimeDownload ? 1 : null,
             isRevoked: false
-        })
+        })))
 
         // Send group email notification
         await sendGroupShareNotification({
@@ -545,6 +562,72 @@ const downloadGroup = async (req, res) => {
     }
 }
 
+
+// Admin Stats — for admin panel graphs
+const getAdminStats = async (req, res) => {
+    try {
+        const User = require('../models/user')
+        const DeletedAccount = require('../models/DeletedAccount')
+
+        // Total users
+        const totalUsers = await User.countDocuments()
+        const users = await User.find().select('name email role createdAt').sort({ createdAt: -1 })
+
+        // All files
+        const allFiles = await File.find().populate('owner', 'name email')
+        const totalFiles = allFiles.length
+
+        // ✅ Use ShareHistory + ShareGroup for accurate shared count (not affected by expiry)
+        const allShareRecords = await ShareHistory.find().select('fileId')
+        const allSharedFileIds = new Set(allShareRecords.map(s => s.fileId?.toString()).filter(Boolean))
+        const allGroups2 = await ShareGroup.find().select('files')
+        allGroups2.forEach(g => g.files.forEach(f => allSharedFileIds.add(f.fileId?.toString())))
+
+        const sharedFiles = allFiles.filter(f => allSharedFileIds.has(f._id.toString())).length
+        const unsharedFiles = totalFiles - sharedFiles
+
+        // Per user sharing details
+        const shareDetails = await Promise.all(users.map(async (u) => {
+            const userFiles = allFiles.filter(f => f.owner?._id?.toString() === u._id.toString())
+            const userShareRecords = await ShareHistory.find({ owner: u._id }).select('fileId')
+            const userSharedIds = new Set(userShareRecords.map(s => s.fileId?.toString()).filter(Boolean))
+            const userGroups = await ShareGroup.find({ owner: u._id }).select('files')
+            userGroups.forEach(g => g.files.forEach(f => userSharedIds.add(f.fileId?.toString())))
+            const userSharedFiles = userFiles.filter(f => userSharedIds.has(f._id.toString())).length
+            const userUnsharedFiles = userFiles.length - userSharedFiles
+            const allUserShares = await ShareHistory.find({ owner: u._id })
+            return {
+                name: u.name,
+                email: u.email,
+                role: u.role,
+                joinedOn: u.createdAt,
+                totalFiles: userFiles.length,
+                sharedFiles: userSharedFiles,
+                unsharedFiles: userUnsharedFiles,
+                totalShares: allUserShares.length,
+                activeShares: allUserShares.filter(s => !s.isRevoked).length,
+            }
+        }))
+
+        // Deleted accounts
+        const deletedAccounts = await DeletedAccount.find().sort({ deletedAt: -1 })
+
+        res.status(200).json({
+            totalUsers,
+            users,
+            totalFiles,
+            sharedFiles,
+            unsharedFiles,
+            shareDetails,
+            deletedAccounts,
+            totalDeletedAccounts: deletedAccounts.length
+        })
+
+    } catch (error) {
+        res.status(500).json({ message: 'Server error', error: error.message })
+    }
+}
+
 module.exports = {
     uploadFile,
     getMyFiles,
@@ -564,5 +647,6 @@ module.exports = {
     getShareHistory,
     shareFileGroup,
     getGroupsSharedWithMe,
-    downloadGroup
+    downloadGroup,
+    getAdminStats
 }

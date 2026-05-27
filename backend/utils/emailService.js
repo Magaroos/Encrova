@@ -21,9 +21,9 @@ const sendShareNotification = async ({ receiverEmail, ownerName, fileName, fileI
         }
 
         const mailOptions = {
-            from: `"Encrova" <${process.env.EMAIL_USER}>`,
+            from: `"SecureShare" <${process.env.EMAIL_USER}>`,
             to: receiverEmail,
-            subject: `${ownerName} shared a file with you on Encrova`,
+            subject: `${ownerName} shared a file with you on SecureShare`,
             html: `
 <!DOCTYPE html>
 <html>
@@ -37,7 +37,7 @@ const sendShareNotification = async ({ receiverEmail, ownerName, fileName, fileI
         <!-- Logo -->
         <div style="text-align:center;margin-bottom:32px;">
             <div style="display:inline-block;background:linear-gradient(135deg,#3b82f6,#6366f1);padding:12px 24px;border-radius:14px;">
-                <span style="color:white;font-size:20px;font-weight:800;">🔒 Encrova</span>
+                <span style="color:white;font-size:20px;font-weight:800;">🔒 SecureShare</span>
             </div>
         </div>
 
@@ -121,9 +121,9 @@ const sendGroupShareNotification = async ({ receiverEmail, ownerName, fileNames,
         }
 
         const mailOptions = {
-            from: `"Encrova" <${process.env.EMAIL_USER}>`,
+            from: `"SecureShare" <${process.env.EMAIL_USER}>`,
             to: receiverEmail,
-            subject: `${ownerName} shared ${fileNames.length} files with you on Encrova`,
+            subject: `${ownerName} shared ${fileNames.length} files with you on SecureShare`,
             html: `
 <!DOCTYPE html>
 <html>
@@ -137,7 +137,7 @@ const sendGroupShareNotification = async ({ receiverEmail, ownerName, fileNames,
         <!-- Logo -->
         <div style="text-align:center;margin-bottom:32px;">
             <div style="display:inline-block;background:linear-gradient(135deg,#3b82f6,#6366f1);padding:12px 24px;border-radius:14px;">
-                <span style="color:white;font-size:20px;font-weight:800;">🔒 Encrova</span>
+                <span style="color:white;font-size:20px;font-weight:800;">🔒 SecureShare</span>
             </div>
         </div>
 
@@ -209,4 +209,95 @@ const sendGroupShareNotification = async ({ receiverEmail, ownerName, fileNames,
     }
 }
 
-module.exports = { sendShareNotification, sendGroupShareNotification }
+
+// Send account deletion notification to Admin
+const sendAccountDeletionNotification = async ({ userName, userEmail, reason, filesDeleted, sharesDeleted }) => {
+    try {
+        const mailOptions = {
+            from: `"Encrova System" <${process.env.EMAIL_USER}>`,
+            to: process.env.EMAIL_USER,
+            subject: `⚠️ Account Deleted — ${userName} (${userEmail})`,
+            html: `
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;">
+    <div style="max-width:560px;margin:0 auto;padding:40px 20px;">
+
+        <!-- Logo -->
+        <div style="text-align:center;margin-bottom:28px;">
+            <div style="display:inline-block;background:linear-gradient(135deg,#3b82f6,#6366f1);padding:12px 24px;border-radius:14px;">
+                <span style="color:white;font-size:18px;font-weight:800;">🔒 Encrova Admin Alert</span>
+            </div>
+        </div>
+
+        <!-- Alert Banner -->
+        <div style="background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);border-radius:16px;padding:20px 24px;margin-bottom:24px;text-align:center;">
+            <p style="color:#f87171;font-size:20px;font-weight:800;margin:0 0 4px 0;">🗑️ Account Deleted</p>
+            <p style="color:#64748b;font-size:13px;margin:0;">A user has permanently deleted their Encrova account</p>
+        </div>
+
+        <!-- Card -->
+        <div style="background:#1e293b;border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px;">
+
+            <!-- User Info -->
+            <p style="color:#64748b;font-size:11px;font-weight:700;letter-spacing:0.8px;margin:0 0 8px 0;text-transform:uppercase;">User Details</p>
+            <div style="background:#0f172a;border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:18px;margin-bottom:20px;">
+                <table style="width:100%;border-collapse:collapse;">
+                    <tr>
+                        <td style="color:#475569;font-size:12px;padding:6px 0;width:120px;">Full Name</td>
+                        <td style="color:#e2e8f0;font-size:13px;font-weight:600;padding:6px 0;">${userName}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#475569;font-size:12px;padding:6px 0;">Email</td>
+                        <td style="color:#e2e8f0;font-size:13px;font-weight:600;padding:6px 0;">${userEmail}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#475569;font-size:12px;padding:6px 0;">Deleted At</td>
+                        <td style="color:#e2e8f0;font-size:13px;font-weight:600;padding:6px 0;">${new Date().toLocaleString()}</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#475569;font-size:12px;padding:6px 0;">Files Deleted</td>
+                        <td style="color:#f87171;font-size:13px;font-weight:600;padding:6px 0;">${filesDeleted} files</td>
+                    </tr>
+                    <tr>
+                        <td style="color:#475569;font-size:12px;padding:6px 0;">Shares Deleted</td>
+                        <td style="color:#f87171;font-size:13px;font-weight:600;padding:6px 0;">${sharesDeleted} records</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Reason -->
+            <p style="color:#64748b;font-size:11px;font-weight:700;letter-spacing:0.8px;margin:0 0 8px 0;text-transform:uppercase;">Reason for Leaving</p>
+            <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:16px 20px;margin-bottom:20px;">
+                <p style="color:#fca5a5;font-size:15px;font-weight:700;margin:0;">💬 "${reason}"</p>
+            </div>
+
+            <!-- Action Note -->
+            <div style="background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.2);border-radius:12px;padding:14px 18px;">
+                <p style="color:#93c5fd;font-size:13px;margin:0;line-height:1.6;">
+                    📌 <strong>Admin Note:</strong> If this reason indicates a fixable issue with Encrova, consider addressing it to improve the platform and prevent future user loss.
+                </p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="text-align:center;margin-top:24px;">
+            <p style="color:#1e293b;font-size:12px;margin:0;">Encrova — Secure Cloud-Based File Sharing System</p>
+        </div>
+    </div>
+</body>
+</html>`
+        }
+
+        await transporter.sendMail(mailOptions)
+        console.log(`Admin deletion notification sent for ${userEmail}`)
+        return true
+
+    } catch (error) {
+        console.log('Admin email failed:', error.message)
+        return false
+    }
+}
+
+module.exports = { sendShareNotification, sendGroupShareNotification, sendAccountDeletionNotification }

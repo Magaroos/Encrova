@@ -7,6 +7,10 @@ import Share from './pages/Share'
 import SharedWithMe from './pages/SharedWithMe'
 import Logs from './pages/Logs'
 import AdminPanel from './pages/AdminPanel'
+import AdminUsers from './pages/AdminUsers'
+import AdminSharing from './pages/AdminSharing'
+import AdminFailedAttempts from './pages/AdminFailedAttempts'
+import AdminAccountDeletions from './pages/AdminAccountDeletions'
 import NotFound from './pages/NotFound'
 import AccessFile from './pages/AccessFile'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -44,6 +48,18 @@ function App() {
         } />
         <Route path="/admin" element={
           <ProtectedRoute><AdminPanel /></ProtectedRoute>
+        } />
+        <Route path="/admin/users" element={
+          <ProtectedRoute><AdminUsers /></ProtectedRoute>
+        } />
+        <Route path="/admin/sharing" element={
+          <ProtectedRoute><AdminSharing /></ProtectedRoute>
+        } />
+        <Route path="/admin/failed" element={
+          <ProtectedRoute><AdminFailedAttempts /></ProtectedRoute>
+        } />
+        <Route path="/admin/deletions" element={
+          <ProtectedRoute><AdminAccountDeletions /></ProtectedRoute>
         } />
         <Route path="/revoke/:fileId" element={
           <ProtectedRoute><Revoke /></ProtectedRoute>

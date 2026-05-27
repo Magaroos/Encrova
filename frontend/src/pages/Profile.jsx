@@ -81,13 +81,13 @@ const Profile = () => {
             </div>
 
             {/* Banner */}
-            <div style={{ position: 'relative', height: '190px', background: 'linear-gradient(135deg,#1e3a5f 0%,#1e1b4b 50%,#0f172a 100%)', overflow: 'hidden' }}>
+            <div style={{ position: 'relative', height: '140px', background: 'linear-gradient(135deg,#1e3a5f 0%,#1e1b4b 50%,#0f172a 100%)', overflow: 'hidden' }}>
                 <div style={{ position: 'absolute', top: '-50px', right: '-50px', width: '240px', height: '240px', background: 'rgba(99,102,241,0.18)', borderRadius: '50%', filter: 'blur(50px)' }} />
                 <div style={{ position: 'absolute', bottom: '-60px', left: '8%', width: '300px', height: '300px', background: 'rgba(59,130,246,0.12)', borderRadius: '50%', filter: 'blur(70px)' }} />
                 <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px)', backgroundSize: '28px 28px' }} />
                 <div style={{ position: 'absolute', right: '32px', bottom: '18px', display: 'flex', gap: '18px' }}>
                     {['AES-256', 'JWT', 'bcrypt', 'RBAC', 'AI-Powered'].map((t, i) => (
-                        <span key={i} style={{ color: 'rgba(255,255,255,0.1)', fontSize: '10px', fontWeight: '700', letterSpacing: '2px', textTransform: 'uppercase' }}>{t}</span>
+                        <span key={i} style={{ color: 'rgba(182, 164, 164, 0.1)', fontSize: '10px', fontWeight: '700', letterSpacing: '2px', textTransform: 'uppercase' }}>{t}</span>
                     ))}
                 </div>
             </div>

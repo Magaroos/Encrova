@@ -128,8 +128,8 @@ const Dashboard = () => {
     const filteredFiles = individualFiles.filter(file => {
         const matchesSearch = file.originalName.toLowerCase().includes(search.toLowerCase())
         if (!matchesSearch) return false
-        if (filter === 'shared') return file.sharedWith.length > 0
-        if (filter === 'notshared') return file.sharedWith.length === 0
+        if (filter === 'shared') return file.hasShareRecord === true || (file.sharedWith?.length > 0)
+        if (filter === 'notshared') return !file.hasShareRecord && !(file.sharedWith?.length > 0)
         if (filter === 'expiring') {
             if (!file.expiryDate) return false
             const diff = new Date(file.expiryDate) - new Date()

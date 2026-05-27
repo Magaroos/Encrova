@@ -18,7 +18,10 @@ const app = express();
 
 // Middleware
 app.use(helmet());
-app.use(cors());
+app.use(cors({
+    origin: ['http://localhost:5173', 'https://your-frontend.vercel.app'],
+    credentials: true
+}));
 app.use(express.json());
 
 
@@ -83,6 +86,7 @@ cron.schedule('* * * * *', async () => {
     }
 })
 // Start server
-app.listen(process.env.PORT, () => {
-    console.log(`Server running on port ${process.env.PORT}`);
+const PORT = process.env.PORT || 5000
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
 });

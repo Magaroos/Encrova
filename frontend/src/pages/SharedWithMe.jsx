@@ -220,8 +220,8 @@ const SharedWithMe = () => {
                                                         <p style={{ color: 'white', fontWeight: '700', fontSize: '15px', margin: '0 0 4px 0' }}>
                                                             📦 Group of {group.files.length} files
                                                         </p>
-                                                        <p style={{ color: '#475569', fontSize: '13px', margin: '0 0 2px 0' }}>By {group.owner?.name || 'Unknown'}</p>
-                                                        <p style={{ color: '#334155', fontSize: '12px', margin: 0 }}>{new Date(group.createdAt).toLocaleDateString()}</p>
+                                                        <p style={{ color: '#9badc5', fontSize: '13px', margin: '0 0 2px 0' }}>By {group.owner?.name || 'Unknown'}</p>
+                                                        <p style={{ color: '#9badc5', fontSize: '12px', margin: 0 }}>{new Date(group.createdAt).toLocaleDateString()}</p>
                                                     </div>
                                                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '4px' }}>
                                                         {expiry && (

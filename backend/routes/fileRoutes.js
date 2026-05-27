@@ -11,6 +11,7 @@ const {
     getSharedWithMe,
     getFileLogs,
     getAllLogs,
+    getAdminStats,
     getDashboardStats,
     getFileInfo,
     revokeAccess,
@@ -35,6 +36,7 @@ router.delete('/:fileId', protect, deleteFile);
 router.get('/sharedwithme', protect, getSharedWithMe);
 router.get('/logs/:fileId', protect, getFileLogs);
 router.get('/admin/logs', protect, adminOnly, getAllLogs);
+router.get('/admin/stats', protect, adminOnly, getAdminStats);
 router.get('/stats', protect, getDashboardStats)
 router.get('/info/:fileId', getFileInfo)
 router.post('/revoke/:fileId', protect, revokeAccess)
